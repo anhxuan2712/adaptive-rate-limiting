@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rate-limit-demo-api
+  namespace: rate-limit
+  labels:
+    app: rate-limit-demo-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: rate-limit-demo-api
+
+  template:
+    metadata:
+      labels:
+        app: rate-limit-demo-api
+
+    spec:
+      containers:
+        - name: rate-limit-demo-api
+          image: anhxuan2712/rate-limit-demo-api:1.0.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3

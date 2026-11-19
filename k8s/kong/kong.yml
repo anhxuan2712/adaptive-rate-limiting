@@ -1,0 +1,23 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: rate-limit-demo-api
+    url: http://rate-limit-demo-api.rate-limit.svc.cluster.local:8080
+
+    routes:
+      - name: rate-limit-demo-api-route
+        paths:
+          - /api
+        strip_path: false
+        protocols:
+          - http
+
+plugins:
+  - name: rate-limiting
+    route: rate-limit-demo-api-route
+    config:
+      minute: 5
+      policy: local
+      limit_by: ip
+      fault_tolerant: true
