@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rate-limit-demo-api
+  namespace: rate-limit
+  labels:
+    app: rate-limit-demo-api
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: rate-limit-demo-api
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080

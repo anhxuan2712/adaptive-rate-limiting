@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: rate-limit
+  labels:
+    app: kong
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kong
+  template:
+    metadata:
+      labels:
+        app: kong
+    spec:
+      containers:
+        - name: kong
+          image: kong:3.9.4
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: KONG_DATABASE
+              value: "off"
+
+            - name: KONG_DECLARATIVE_CONFIG
+              value: /etc/kong/kong.yml
+
+            - name: KONG_PROXY_LISTEN
+              value: "0.0.0.0:8000"
+
+            - name: KONG_ADMIN_LISTEN
+              value: "0.0.0.0:8001"
+
+            - name: KONG_STATUS_LISTEN
+              value: "0.0.0.0:8100"
+
+            - name: KONG_NGINX_WORKER_PROCESSES
+              value: "1"
+
+            - name: KONG_PROXY_ACCESS_LOG
+              value: /dev/stdout
+
+            - name: KONG_PROXY_ERROR_LOG
+              value: /dev/stderr
+
+            - name: KONG_ADMIN_ACCESS_LOG
+              value: /dev/stdout
+
+            - name: KONG_ADMIN_ERROR_LOG
+              value: /dev/stderr
+
+          ports:
+            - name: proxy
+              containerPort: 8000
+
+            - name: admin
+              containerPort: 8001
+
+            - name: status
+              containerPort: 8100
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          volumeMounts:
+            - name: kong-config
+              mountPath: /etc/kong
+              readOnly: true
+
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: 8100
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 6
+
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: 8100
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+      volumes:
+        - name: kong-config
+          configMap:
+            name: kong-config
